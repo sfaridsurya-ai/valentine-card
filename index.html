@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine 💖</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Dancing Script', cursive;
+  background: linear-gradient(to right, #ff9a9e, #fad0c4);
+  text-align: center;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+h1 {
+  font-family: 'Pacifico', cursive;
+  font-size: 3rem;
+  margin-top: 20px;
+}
+
+.section {
+  margin: 40px auto;
+  padding: 20px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 20px;
+  width: 85%;
+  max-width: 700px;
+  backdrop-filter: blur(10px);
+}
+
+input, textarea {
+  width: 80%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  margin: 10px;
+  font-family: inherit;
+}
+
+button {
+  background: #ff4e50;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+button:hover {
+  background: #ff6f91;
+}
+
+/* Candle */
+.candle {
+  margin: 20px auto;
+  width: 30px;
+  height: 100px;
+  background: white;
+  border-radius: 10px;
+  position: relative;
+}
+
+.flame {
+  width: 20px;
+  height: 30px;
+  background: orange;
+  border-radius: 50%;
+  position: absolute;
+  top: -30px;
+  left: 5px;
+  animation: flicker 0.2s infinite alternate;
+}
+
+@keyframes flicker {
+  from { transform: scale(1); opacity: 0.8; }
+  to { transform: scale(1.1); opacity: 1; }
+}
+
+.hidden-surprise {
+  display: none;
+  font-size: 1.5rem;
+  margin-top: 20px;
+}
+
+/* Gallery */
+.gallery img {
+  width: 100px;
+  margin: 5px;
+  border-radius: 10px;
+}
+
+/* Questbook */
+.quest-entry {
+  background: rgba(255,255,255,0.2);
+  padding: 10px;
+  margin: 10px;
+  border-radius: 10px;
+}
+
+.sticker {
+  font-size: 2rem;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Happy Valentine's Day 💘</h1>
+
+<!-- 🎵 Music Player -->
+<audio id="music" autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9e8caa08e3.mp3?filename=romantic-love-11786.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 💌 Personalized Message -->
+<div class="section">
+  <h2>Your Special Message 💌</h2>
+  <textarea id="messageInput" placeholder="Write your love message here..."></textarea><br>
+  <button onclick="displayMessage()">Reveal Message</button>
+  <p id="displayedMessage" style="font-size:1.8rem;"></p>
+</div>
+
+<!-- 🕯️ Digital Candle -->
+<div class="section">
+  <h2>Make a Wish & Blow the Candle 🕯️</h2>
+  <div class="candle">
+    <div class="flame" id="flame"></div>
+  </div>
+  <button onclick="startMic()">Blow Now 🎤</button>
+  <div class="hidden-surprise" id="surprise">
+    🎁 Surprise! You are my forever Valentine! 💖
+  </div>
+</div>
+
+<!-- 🖼️ Gallery -->
+<div class="section">
+  <h2>Our Memories 📸</h2>
+  <input type="file" multiple accept="image/*" onchange="loadGallery(event)">
+  <div class="gallery" id="gallery"></div>
+</div>
+
+<!-- 📖 Questbook -->
+<div class="section">
+  <h2>Friends Questbook 💝</h2>
+  <input type="text" id="friendName" placeholder="Your Name">
+  <textarea id="friendMessage" placeholder="Leave a sweet message..."></textarea>
+  <select id="sticker">
+    <option>💖</option>
+    <option>🌹</option>
+    <option>💘</option>
+    <option>✨</option>
+  </select><br>
+  <button onclick="addQuest()">Leave Wish</button>
+  <div id="questbook"></div>
+</div>
+
+<script>
+// 🎉 Confetti on Load
+window.onload = () => {
+  confetti({
+    particleCount: 200,
+    spread: 120,
+    origin: { y: 0.6 }
+  });
+};
+
+// 💌 Display Message
+function displayMessage() {
+  const message = document.getElementById("messageInput").value;
+  document.getElementById("displayedMessage").innerText = message;
+}
+
+// 🕯️ Blow Candle
+function startMic() {
+  navigator.mediaDevices.getUserMedia({ audio: true })
+  .then(stream => {
+    const audioContext = new AudioContext();
+    const mic = audioContext.createMediaStreamSource(stream);
+    const analyser = audioContext.createAnalyser();
+    mic.connect(analyser);
+    analyser.fftSize = 256;
+    const data = new Uint8Array(analyser.frequencyBinCount);
+
+    function checkBlow() {
+      analyser.getByteFrequencyData(data);
+      let volume = data.reduce((a, b) => a + b) / data.length;
+      if (volume > 50) {
+        document.getElementById("flame").style.display = "none";
+        document.getElementById("surprise").style.display = "block";
+        stream.getTracks().forEach(track => track.stop());
+      } else {
+        requestAnimationFrame(checkBlow);
+      }
+    }
+    checkBlow();
+  });
+}
+
+// 🖼️ Load Gallery
+function loadGallery(event) {
+  const gallery = document.getElementById("gallery");
+  for (let file of event.target.files) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      gallery.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// 📖 Add Quest Entry
+function addQuest() {
+  const name = document.getElementById("friendName").value;
+  const message = document.getElementById("friendMessage").value;
+  const sticker = document.getElementById("sticker").value;
+
+  const entry = document.createElement("div");
+  entry.className = "quest-entry";
+  entry.innerHTML = `<strong>${name}</strong>: ${message} <span class="sticker">${sticker}</span>`;
+  document.getElementById("questbook").appendChild(entry);
+}
+</script>
+
+</body>
+</html>
